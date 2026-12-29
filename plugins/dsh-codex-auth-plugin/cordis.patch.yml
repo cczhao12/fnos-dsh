@@ -107,15 +107,3 @@
               high: high
               xhigh: xhigh
               max: max
-          - id: gpt-5.5
-            name: GPT-5.5
-            contextWindow: 272000
-            maxTokens: 128000
-            input: [text, image]
-            reasoningEfforts:
-              off: null
-              minimal: low
-              low: low
-              medium: medium
-              high: high
-              xhigh: xhigh

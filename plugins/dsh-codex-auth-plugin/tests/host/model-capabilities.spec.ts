@@ -38,9 +38,8 @@ const MAX_TOKENS = 128_000
 const LEVELS_WITH_MAX = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const
 /** `gpt-6-astra`'s catalog entry maps `off` to `null`: it genuinely has no off. */
 const LEVELS_WITHOUT_OFF = ['minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const
-/** The catalog does not offer `max` for gpt-5.5. */
-const LEVELS_WITHOUT_MAX = ['off', 'minimal', 'low', 'medium', 'high', 'xhigh'] as const
 
+// pi-ai 1.11.0 内置 Codex 目录已移除 gpt-5.5（其余六个仍在），默认清单不再包含它。
 const EXPECTED_MODELS: readonly {
   id: string
   levels: readonly string[]
@@ -52,7 +51,6 @@ const EXPECTED_MODELS: readonly {
   { id: 'gpt-5.6-sol', levels: LEVELS_WITH_MAX, off: 'null' },
   { id: 'gpt-5.6-terra', levels: LEVELS_WITH_MAX, off: 'null' },
   { id: 'gpt-5.6-luna', levels: LEVELS_WITH_MAX, off: 'null' },
-  { id: 'gpt-5.5', levels: LEVELS_WITHOUT_MAX, off: 'null' },
 ]
 
 /** One model entry parsed out of the patch document. */

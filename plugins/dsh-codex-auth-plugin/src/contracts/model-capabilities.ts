@@ -1,5 +1,5 @@
 /**
- * Codex 模型能力契约：DSH 侧描述的七个模型能力，host 与 client 共用。
+ * Codex 模型能力契约：DSH 侧描述的六个模型能力，host 与 client 共用。
  *
  * 为什么必须存在这样一份清单，而不是让它只活在 `cordis.patch.yml` 里：
  *
@@ -65,14 +65,14 @@ const FULL_LEVELS = {
 
 const CONTEXT_WINDOW = 272_000
 const MAX_TOKENS = 128_000
-/** 七个模型当前都是图文输入；单独抽出来避免每行重复书写造成漂移。 */
+/** 六个模型当前都是图文输入；单独抽出来避免每行重复书写造成漂移。 */
 const TEXT_AND_IMAGE: readonly CodexInputModality[] = ['text', 'image']
 
 /**
  * Codex Auth 声明并保证的模型集合，顺序即补丁中的书写顺序。
  *
- * `gpt-6-astra` 的目录条目把 `off` 映射为 `null`，即该模型确实没有 `off`；
- * `gpt-5.5` 的目录不提供 `max`，因此它的等级到 `xhigh` 为止。
+ * `gpt-6-astra` 的目录条目把 `off` 映射为 `null`，即该模型确实没有 `off`。
+ * pi-ai 1.11.0 起内置 Codex 目录已移除 `gpt-5.5`，清单随之只保留目录现存的六个模型。
  */
 export const CODEX_MODEL_CAPABILITIES: readonly CodexModelCapability[] = [
   {
@@ -122,15 +122,6 @@ export const CODEX_MODEL_CAPABILITIES: readonly CodexModelCapability[] = [
     maxTokens: MAX_TOKENS,
     input: TEXT_AND_IMAGE,
     reasoningEfforts: { off: null, ...FULL_LEVELS },
-  },
-  {
-    id: 'gpt-5.5',
-    name: 'GPT-5.5',
-    contextWindow: CONTEXT_WINDOW,
-    maxTokens: MAX_TOKENS,
-    input: TEXT_AND_IMAGE,
-    // 目录不为 gpt-5.5 提供 `max`，所以这里到 `xhigh` 为止。
-    reasoningEfforts: { off: null, minimal: 'low', low: 'low', medium: 'medium', high: 'high', xhigh: 'xhigh' },
   },
 ]
 

@@ -83,12 +83,12 @@ describe('Codex model capability repair', () => {
    */
   it('keeps the user\u2019s own selection, order and names', () => {
     const repair = planCodexCapabilityRepair([
-      { id: 'gpt-5.5', name: 'Fast' },
+      { id: 'gpt-5.6-terra', name: 'Fast' },
       { id: 'gpt-6-luna', name: 'GPT-6-Luna' },
     ])
 
     expect(repair).toBeDefined()
-    expect(repair!.models.map(row => (row as { id: string }).id)).toEqual(['gpt-5.5', 'gpt-6-luna'])
+    expect(repair!.models.map(row => (row as { id: string }).id)).toEqual(['gpt-5.6-terra', 'gpt-6-luna'])
     expect(repair!.models.map(row => (row as { name: string }).name)).toEqual(['Fast', 'GPT-6-Luna'])
     expect(repair!.models).toHaveLength(2)
   })
