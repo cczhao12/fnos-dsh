@@ -391,7 +391,7 @@ function listFpkApps(): FpkApp[] {
 
 async function buildFpkApps(
   apps: FpkApp[],
-  options: { bundleDshPlugins?: boolean, platforms?: FpkPlatform[] } = {},
+  options: { bundleDshPlugins?: boolean, platforms?: FpkPlatform[], unsigned?: boolean } = {},
 ): Promise<void> {
   if (apps.some(app => app.requiresGateway)) {
     const gatewayName = readGatewayName()
@@ -401,7 +401,7 @@ async function buildFpkApps(
   for (const app of apps) {
     await validateDshReleaseInputs(app)
     await prepareDshPluginBundle(app, options.bundleDshPlugins === true)
-    await buildFpkAppForPlatforms(app, options.platforms)
+    await buildFpkAppForPlatforms(app, options.platforms, options.unsigned === true)
   }
 }
 
@@ -420,7 +420,7 @@ async function buildFpkApps(
  * **一个平台一个产物目录** `dist/<主干>/`：目录名与包名同主干，装上手的包属于哪类设备
  * 从目录名就能看出来；同时也让「这个目录里出现别的 FPK」成为明确的异常信号。
  */
-async function buildFpkAppForPlatforms(app: FpkApp, requested?: FpkPlatform[]): Promise<void> {
+async function buildFpkAppForPlatforms(app: FpkApp, requested?: FpkPlatform[], unsigned = false): Promise<void> {
   const appDir = join(repositoryRoot, 'apps', app.name)
   const platforms = resolveFpkPlatforms({ appName: app.name, declared: app.platform, requested })
   const releaseTag = await resolveReleaseTag()
@@ -438,11 +438,16 @@ async function buildFpkAppForPlatforms(app: FpkApp, requested?: FpkPlatform[]): 
     await withStagedFpkPlatform(appDir, artifact.platform, async stageDirectory => {
       // fnpack 把产物写在**调用时的工作目录**（实测：`--directory` 只决定源码位置），
       // 因此 cwd 用该平台的产物目录，固定名产物直接落进去，不路过应用根目录。
-      await runCommand('fnpack', ['build', '--directory', stageDirectory], artifactDirectory)
+      // 显式 `--nosign` 自用构建时透传未签名开关（见下方签名分支）。
+      await runCommand('fnpack', unsigned ? ['build', '--directory', stageDirectory, '--nosign'] : ['build', '--directory', stageDirectory], artifactDirectory)
     })
     await finalizeFpkArtifactInDirectory(app, artifact, artifactDirectory)
     // 签名校验放在落名之后：校验的就是最终会交付的那份文件。
-    await assertFpkSigned(join(artifactDirectory, artifact.target))
+    if (unsigned) {
+      console.warn(`  警告：--nosign 产出未签名 FPK，仅限本地/自用调试，不可用于对外发布：${artifact.target}`)
+    } else {
+      await assertFpkSigned(join(artifactDirectory, artifact.target))
+    }
   }
 
   // 迁移前遗留的历史产物不删（删除不是构建的职权），但要说清它们已不在产物路径上，
@@ -589,6 +594,7 @@ export async function runBuild(args: string[]): Promise<void> {
           // 没做出选择时**不传** platforms 而不是传 undefined：`exactOptionalPropertyTypes`
           // 下这两者不同，不传才让 buildFpkApps 走「按 manifest 声明取默认」那条分支。
           ...(platforms.platforms === undefined ? {} : { platforms: platforms.platforms }),
+          unsigned: args.includes('--nosign'),
         })
       }
     }
@@ -622,6 +628,7 @@ export async function runBuild(args: string[]): Promise<void> {
     tasks.push(buildFpkApps(fpkApps, {
       bundleDshPlugins,
       ...(fpkPlatforms.platforms === undefined ? {} : { platforms: fpkPlatforms.platforms }),
+      unsigned: args.includes('--nosign'),
     }))
   }
   if (selection.includes('docs')) tasks.push(runDocsBuild())
@@ -643,6 +650,7 @@ program
   )
   .option('--bundle-dsh-plugins', 'include published DSH plugins in the FPK')
   .option('--skip-bundle-dsh-plugins', 'do not include published DSH plugins in the FPK')
+  .option('--nosign', 'pass --nosign to fnpack and skip the signed-artifact check (unsigned FPK for local/self-use only)')
   .option('--docs', 'build documentation')
   .action(async (options: OptionValues) => {
     const args: string[] = []
@@ -651,6 +659,7 @@ program
     addRepeatableValueArgs(args, options, 'platform')
     if (options.bundleDshPlugins) args.push('--bundle-dsh-plugins')
     if (options.skipBundleDshPlugins) args.push('--skip-bundle-dsh-plugins')
+    if (options.nosign) args.push('--nosign')
     if (options.app !== undefined) args.push('--app', options.app)
     await runBuild(args)
   })

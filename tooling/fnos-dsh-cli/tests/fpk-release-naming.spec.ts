@@ -122,7 +122,7 @@ describe('FPK 产物命名与 CI workflow 一致', () => {
   it('每个平台先建自己的产物目录，再在目录内打包并落成发布名', () => {
     // 只加函数不接线是最容易犯的错：产物仍是旧名，且没有任何报错。
     expect(BUILD).toMatch(
-      /await prepareFpkArtifactDirectory\(distDirectory, artifact\.base\)[\s\S]{0,400}await finalizeFpkArtifactInDirectory\(app, artifact, artifactDirectory\)/u,
+      /await prepareFpkArtifactDirectory\(distDirectory, artifact\.base\)[\s\S]{0,600}await finalizeFpkArtifactInDirectory\(app, artifact, artifactDirectory\)/u,
     )
   })
 
@@ -134,7 +134,7 @@ describe('FPK 产物命名与 CI workflow 一致', () => {
     // 的 `finalizeFpkArtifactInDirectory(app, artifact, artifactDirectory)` 满足，
     // 于是「cwd 改回 dist/」这种回归照样全绿（变异验证实测）。
     expect(BUILD).toMatch(
-      /await runCommand\('fnpack', \['build', '--directory', stageDirectory\], artifactDirectory\)/u,
+      /await runCommand\('fnpack', unsigned \? \['build', '--directory', stageDirectory, '--nosign'\] : \['build', '--directory', stageDirectory\], artifactDirectory\)/u,
     )
     expect(BUILD).not.toMatch(/'fnpack', \['build', '--directory', stageDirectory\], appDir\)/u)
     expect(BUILD).not.toMatch(/'fnpack', \['build', '--directory', stageDirectory\], distDirectory\)/u)

@@ -55,11 +55,11 @@ test('patch 只插入独立预设，不覆盖内置预设', () => {
 test('pins complete standard preset composition and local skill discovery', () => {
   const config = preset()
   const expected = [
-    'persona', 'agent-instructions', 'time-context', 'tool-bash', 'tool-pwsh', 'tool-fs',
-    'tool-fs-search', 'tool-jobs', 'tool-schedule', 'skill-filesystem', 'tool-skill',
+    'persona', 'progress-updates', 'agent-instructions', 'time-context', 'tool-bash', 'tool-pwsh',
+    'tool-fs', 'tool-fs-search', 'tool-jobs', 'tool-schedule', 'skill-filesystem', 'tool-skill',
     'command-goal', 'tool-goal', 'planning', 'plan-mode', 'compaction', 'compaction-basic',
-    'command-compact', 'tool-result-pruner', 'delegation', 'tool-subagent-control', 'tool-subagent',
-    'tool-subagent-fork', 'workflow-ptc', 'tool-workflow', 'tool-ask-user', 'tool-todo',
+    'command-compact', 'tool-result-pruner', 'tool-subagent-control', 'tool-subagent',
+    'tool-subagent-fork', 'tool-ask-user', 'tool-todo',
     'tool-web', 'tool-cordis', 'present', 'tool-document', 'tool-plugin-manager', 'tool-plugin-market',
   ]
   assert.deepEqual(flatten(config.plugins), expected)
@@ -67,7 +67,10 @@ test('pins complete standard preset composition and local skill discovery', () =
   assert.equal(group('planning').group, true)
   assert.deepEqual(group('planning').isolate, { planMode: true })
   assert.deepEqual(group('compaction').isolate, { compaction: true, toolResultPruner: true })
-  assert.deepEqual(group('delegation').isolate, { workflowEngine: true })
+  // DSH 0.4 移除 workflow 系列包及其引擎服务：预设不能再引用它们，也不能再为已不存在的服务建隔离组。
+  assert.equal(group('delegation'), undefined)
+  assert.doesNotMatch(patchText, /@deepseek-ai\/dsh-(?:workflow|tool-workflow|workflow-ptc)\b/u)
+  assert.doesNotMatch(patchText, /workflowEngine/u)
   const skillFs = config.plugins.find(row => row.id === 'skill-filesystem')
   assert.equal(skillFs.config.customSkillDirs.length, 2)
   assert.ok(skillFs.config.customSkillDirs.every(path => path.endsWith("'skills')")))

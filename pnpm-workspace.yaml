@@ -26,7 +26,7 @@ catalog:
   '@douyinfe/semi-illustrations': 2.105.2
   '@douyinfe/semi-foundation': 2.105.2
   '@douyinfe/semi-ui': 2.105.2
-  '@earendil-works/pi-ai': ^1.11.0
+  '@earendil-works/pi-ai': 1.11.0
   '@eslint-react/eslint-plugin': ^5.19.0
   '@iconify-json/lucide': 1.2.152
   '@midscene/computer': 1.16.5
@@ -148,6 +148,12 @@ allowBuilds:
   node-pty: false
   protobufjs: true
   sharp: false
+
+# DSH 0.4.0-rc.1 的 llm-pi-ai 声明 `@earendil-works/pi-ai: ^1.11.0`，上游仓库在
+# rc.1 上锁定并打补丁的是 1.11.0；1.12.0 之后发布的新版本未经 rc.1 验证，
+# 这里用 override 把直接依赖与传递依赖都钉到 1.11.0，避免宿主与插件各拿一份。
+overrides:
+  '@earendil-works/pi-ai': 1.11.0
 
 minimumReleaseAgeExclude:
   - '@deepseek-ai/dsh-agent-default-model@0.4.0-rc.1'
